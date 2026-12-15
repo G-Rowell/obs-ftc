@@ -10,6 +10,9 @@ export default {
   },
   moduleNameMapper: {
     '\\.(css|svg|png)$': '<rootDir>/src/test/fileStub.ts',
+    // As in the ATEM helper bundle (scripts/build-atem-helper.mjs), so the tests run what ships.
+    '^threadedclass$': '<rootDir>/src/atemSwitcher/bundle/threadedclass.ts',
+    '^@julusian/freetype2$': '<rootDir>/src/atemSwitcher/bundle/freetype2.ts',
   },
   collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/**/*.test.{ts,tsx}', '!src/test/**', '!src/**/*.d.ts'],
 };

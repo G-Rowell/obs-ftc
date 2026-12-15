@@ -3,6 +3,7 @@ import React, { createContext, useContext, useState, useCallback, ReactNode, use
 import { Result, ResultAsync } from 'neverthrow';
 import { FtcLiveSteamData, UpdateType } from '../types/FtcLive';
 import { useObsStudio } from './ObsStudioContext';
+import { useAtemShowField } from './AtemSwitcherContext';
 import { usePersistentState } from '../helpers/persistant';
 import { trackEvent, trackFeatureEnabled, trackUserConfig, AnalyticsEvents } from '../helpers/analytics';
 import { store } from '../store';
@@ -82,6 +83,7 @@ export const useFtcLive = () => {
 // WebSocketProvider component that will wrap your application or part of it
 export const FtcLiveProvider: React.FC<FtcLiveProviderProps> = ({ children }) => {
   const { setActiveField, setRecording, saveReplayBuffer, takeScreenshot } = useObsStudio();
+  const showAtemField = useAtemShowField();
 
   // Redux state for connection settings
   const serverUrl = useAppSelector(selectFtcServerUrl);
@@ -197,8 +199,8 @@ export const FtcLiveProvider: React.FC<FtcLiveProviderProps> = ({ children }) =>
   }, [enableScreenshots]);
 
   // The latest OBS actions, for the match controller, which outlives renders.
-  const obsActions = useRef({ setActiveField, setRecording, saveReplayBuffer, takeScreenshot });
-  obsActions.current = { setActiveField, setRecording, saveReplayBuffer, takeScreenshot };
+  const obsActions = useRef({ setActiveField, setRecording, saveReplayBuffer, takeScreenshot, showAtemField });
+  obsActions.current = { setActiveField, setRecording, saveReplayBuffer, takeScreenshot, showAtemField };
   const controller = useRef<MatchController | null>(null);
   if (!controller.current)
     controller.current = createMatchController(
@@ -217,7 +219,11 @@ export const FtcLiveProvider: React.FC<FtcLiveProviderProps> = ({ children }) =>
       }),
       () => store.getState().connection.selectedEvent?.eventCode ?? '',
       {
-        setActiveField: field => obsActions.current.setActiveField(field),
+        // The ATEM, when there is one, shows the field's camera as OBS switches to the field.
+        setActiveField: field => {
+          obsActions.current.setActiveField(field);
+          obsActions.current.showAtemField(field);
+        },
         setRecording: start => obsActions.current.setRecording(start),
         saveReplayBuffer: () => obsActions.current.saveReplayBuffer(),
         takeScreenshot: (fileName, field) => obsActions.current.takeScreenshot(fileName, field),

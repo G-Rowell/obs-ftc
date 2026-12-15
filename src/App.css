@@ -870,3 +870,52 @@ button.danger:disabled {
   color: #1b7f3b;
   font-weight: bold;
 }
+
+/* ATEM Switcher */
+.atem-connection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.atem-table {
+  max-width: 520px;
+}
+
+.atem-table td:last-child {
+  width: 110px;
+}
+
+.atem-table button {
+  white-space: nowrap;
+}
+
+.atem-table tr.on-air td {
+  background-color: #d4edda;
+}
+
+.atem-on-air {
+  font-weight: bold;
+  color: #1e7e34;
+}
+
+.atem-helper-setup {
+  text-align: left;
+}
+
+.atem-helper-setup pre {
+  background: #f1f1f1;
+  padding: 6px 10px;
+  border-radius: 4px;
+  overflow-x: auto;
+}
+
+.atem-transition {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}

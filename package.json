@@ -17,7 +17,8 @@
   },
   "scripts": {
     "start": "vite",
-    "build": "tsc && tsc -p e2e && vite build",
+    "build": "tsc && tsc -p e2e && vite build && npm run build:atem-helper",
+    "build:atem-helper": "node scripts/build-atem-helper.mjs",
     "preview": "vite preview",
     "deploy": "npm run build && firebase deploy",
     "cf:dev": "wrangler dev",
@@ -42,6 +43,8 @@
     "@types/node": "^22.20.5",
     "@types/ws": "^8.18.2",
     "@vitejs/plugin-react": "^4.7.0",
+    "atem-connection": "3.11.1",
+    "esbuild": "^0.25.12",
     "firebase": "^12.6.0",
     "firebase-tools": "^15.3.1",
     "jest": "^30.5.2",

@@ -7,6 +7,7 @@ A web application that integrates OBS Studio with the FTC Live scoring system, e
 - **OBS Setup**: Build the scenes and sources for an event in OBS with one click (field scenes, ceremony, alliance selection, pit and sponsor displays, and a scene per camera), pick each camera and the audio input from the dashboard with live previews, and apply recommended stream and recording settings
 - **LAN Cameras**: Send a webcam from any computer on the event network to OBS from a browser page, over WebRTC on the local network, with no extra software
 - **Automated Scene Switching**: Automatically switch OBS scenes based on FTC Live match events (match load, preview, start, etc.)
+- **ATEM Switcher**: When the cameras go through a Blackmagic ATEM, switch the ATEM to each field's camera as matches move between fields, through a small helper program
 - **Match Recording**: Control OBS recording start/stop based on configurable match events
 - **Replay Buffer**: Automatically save replay buffer clips for each match
 - **Screenshots**: Capture screenshots at key moments (match preview, randomization, final scores)
@@ -90,6 +91,41 @@ Notes:
   server). If the OBS port or password changes, run **Update for this event** to update it.
 - The pages are loaded from the internet, but once loaded, everything runs on the local network.
 
+## ATEM Switcher
+
+When the cameras go through a Blackmagic ATEM switcher (an ATEM Mini, for example) and OBS gets the
+ATEM's output, the dashboard can switch the ATEM to each field's camera as matches move between
+fields, on the same Transition Triggers that switch OBS scenes.
+
+A browser cannot talk to an ATEM, which is controlled over UDP, so a small program, the ATEM helper,
+does the switching. It connects to OBS the way a LAN camera page does, and the dashboard tells it what
+to do through OBS, so the dashboard needs no other connection.
+
+1. In **Configure OBS Studio > Cameras**, pick the ATEM's output (its USB webcam output, or the capture
+   card it feeds) for the Field 1 camera, and set the other field cameras to **Same as another camera**,
+   Field 1.
+2. On the OBS computer, which has to be on the ATEM's network, install [Node.js](https://nodejs.org/)
+   (the LTS version), download `atem-helper.cjs` from the dashboard's **ATEM Switcher** section, and run
+   it in a terminal (PowerShell on Windows) from the folder it was downloaded to:
+
+   ```bash
+   node atem-helper.cjs
+   ```
+
+   It asks for the OBS WebSocket password (or pass `--password`, or set `OBS_PASSWORD`). If OBS uses
+   another port, add `--obs ws://localhost:<port>`; to run the helper on another computer, add
+   `--obs ws://<OBS computer's address>:<port>`. Leave it running during the event: it reconnects by
+   itself if OBS or the ATEM drops. `node atem-helper.cjs --help` lists the options.
+3. In **ATEM Switcher** on the dashboard, enter the ATEM's IP address (ATEMs come set to
+   192.168.10.240) and click **Connect**.
+4. Pick the ATEM input for each field and for finals. Field N starts on input N, and finals on Field
+   1's input; **Don't switch** leaves the ATEM alone for that field. **Show now** puts a field's input
+   on program, to check the inputs before the matches start.
+5. Choose **Cut**, or **The ATEM's transition (Auto)** to use the transition set on the ATEM.
+
+The dashboard remembers the ATEM and the inputs, and tells a helper that was restarted which ATEM to
+use. Like the camera computers, the helper gets the OBS WebSocket password.
+
 ## Development
 
 ### Prerequisites
@@ -122,6 +158,9 @@ Runs the app in development mode using Vite. The page will hot-reload when you m
 #### `npm run build`
 
 Builds the app for production to the `build` folder using TypeScript compiler and Vite. The build is minified and optimized for best performance.
+It also bundles the ATEM helper (`src/atemSwitcher/helperMain.ts`) into `build/atem-helper.cjs` with
+esbuild, which `npm run build:atem-helper` does on its own (`scripts/build-atem-helper.mjs`). The bundle is one
+file with no native modules, and ends with the licenses of the packages in it.
 
 #### `npm run preview`
 
@@ -157,7 +196,9 @@ Serves the production build locally through Wrangler (default
 
 Runs the unit tests with Jest (`src/**/*.test.ts(x)`). `npm run test:watch` reruns them as files
 change, and `npm run test:coverage` writes a coverage report to `coverage/`. The OBS setup code is
-tested against an in-memory OBS (`src/test/fakeObs.ts`), so no OBS is needed.
+tested against an in-memory OBS (`src/test/fakeObs.ts`), so no OBS is needed. The ATEM helper is
+tested against a pretend ATEM on UDP (`src/test/fakeAtem.ts`), which speaks enough of the ATEM
+protocol for atem-connection, so no ATEM is needed either.
 
 #### `npm run test:e2e`
 
@@ -165,6 +206,8 @@ Builds the site, then runs the end-to-end tests (`e2e/`) in Chromium with
 [Playwright Test](https://playwright.dev/docs/intro). Every test gets its own mock OBS
 (`e2e/support/mockObs.ts`), and pages are kept offline. The LAN camera tests send the browser's
 fake webcam from a camera page to a receiver page, which always runs in Chromium as it does in OBS.
+The ATEM switcher tests run the built helper (`build/atem-helper.cjs`) with Node against the
+pretend ATEM.
 
 Install the browsers once with `npx playwright install chromium firefox webkit`. Each browser is a
 Playwright project; after `npm run build`, pick them with `--project`:
@@ -254,6 +297,7 @@ release; run it whenever FIRST releases a new version.
 - **Vite** - Fast build tool and dev server
 - **Redux Toolkit** - State management
 - **obs-websocket-js** - OBS WebSocket client
+- **atem-connection** - ATEM switcher client, in the ATEM helper
 
 ## Contributing
 

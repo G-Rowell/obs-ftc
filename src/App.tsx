@@ -6,10 +6,12 @@ import './App.css';
 import FtcLiveConnectionManager from './components/FtcLiveConnectionManager';
 import { FtcLiveProvider } from './contexts/FtcLiveContext';
 import { ObsStudioProvider } from './contexts/ObsStudioContext';
+import { AtemSwitcherProvider } from './contexts/AtemSwitcherContext';
 import ObsStudioManager from './components/ObsStudioConnectionManager';
 import MatchRecordingSettings from './components/MatchRecordingSettings';
 import MatchRecordSettings from './components/MatchRecordSettings';
 import SceneMapper from './components/SceneMapper';
+import AtemSwitcherPanel from './components/AtemSwitcherPanel';
 import ScreenshotSettings from './components/ScreenshotSettings';
 import MatchEventsTable from './components/MatchEventsTable';
 import ChaptersSettings from './components/ChaptersSettings';
@@ -43,6 +45,7 @@ function Dashboard() {
   return (
     <Provider store={store}>
     <ObsStudioProvider>
+    <AtemSwitcherProvider>
     <FtcLiveProvider>
     <div className="App">
       <header className="App-header">
@@ -67,6 +70,7 @@ function Dashboard() {
         <ObsSetupPanel />
         <LowerThirdsPanel />
         <SceneMapper />
+        <AtemSwitcherPanel />
         <ChaptersSettings />
         <ScreenshotSettings />
         <MatchRecordingSettings />
@@ -75,6 +79,7 @@ function Dashboard() {
       </div>
     </div>
     </FtcLiveProvider>
+    </AtemSwitcherProvider>
     </ObsStudioProvider>
     </Provider>
   );

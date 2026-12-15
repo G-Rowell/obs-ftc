@@ -1,7 +1,7 @@
 // A minimal obs-websocket v5 server for testing the pages without OBS: no authentication,
 // BroadcastCustomEvent relayed to every client (with its data as the event data, as OBS does), a
-// fixed GetSceneList, and every other request answered with success. Listens on a free port, so
-// every test can have its own.
+// fixed GetSceneList, no outputs (GetOutputList), and every other request answered with success.
+// Listens on a free port, so every test can have its own.
 import { AddressInfo } from 'node:net';
 import { WebSocket, WebSocketServer } from 'ws';
 
@@ -28,6 +28,9 @@ const handle = (socket: WebSocket, clients: Set<WebSocket>, raw: string) => {
       currentProgramSceneName: 'Field 1',
       scenes: SCENES.map((sceneName, sceneIndex) => ({ sceneName, sceneIndex })),
     };
+  // The dashboard reads the list when it connects, and stays connected only if there is one.
+  if (d.requestType === 'GetOutputList')
+    responseData = { outputs: [] };
   if (d.requestType === 'BroadcastCustomEvent') {
     const { eventData } = d.requestData;
     for (const client of clients)
